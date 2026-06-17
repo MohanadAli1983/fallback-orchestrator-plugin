@@ -1,0 +1,894 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fallback Orchestrator — User Manual</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  /* ---- Tokens (DEWA §4) -------------------------------------------------- */
+  :root{
+    --primary:#007560; --primary-variant:#004937;
+    --primary-tint:#D9EAE7; --primary-tint-soft:#E5F1EF;
+    --accent-blue:#0B7BC1; --accent-blue-tint:#DAEBF6;
+    --accent-orange:#E26D5A; --accent-bronze:#A2511A;
+    --error:#B00020; --error-tint:#F3D9DE; --warn-bg:#FCF5E7;
+    --grey-100:#EFEFF1; --grey-150:#F2F3F3; --grey-200:#D7D7DF;
+    --grey-300:#BDBDBD; --grey-600:#6F6F6F; --grey-700:#4D4D4D; --grey-900:#222222;
+    --bg:#FFFFFF; --ink:#222222;
+    --t-h1:28pt; --t-h2:17pt; --t-h3:12pt; --t-h4:10.5pt;
+    --t-body:9.5pt; --t-small:8.5pt; --t-caption:8pt; --t-mono:8.2pt;
+    --font:-apple-system,"SF Pro Display","SF Pro Text","Helvetica Neue",system-ui,sans-serif;
+    --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#E9EAEC;color:var(--ink);
+    font-family:var(--font);-webkit-font-smoothing:antialiased}
+  body{padding:32px 0 48px}
+
+  /* ---- Page geometry --------------------------------------------------- */
+  .page{width:210mm;height:297mm;background:#fff;margin:0 auto 16px;
+    box-shadow:0 1px 2px rgba(0,0,0,.08),0 8px 28px rgba(0,0,0,.10);
+    position:relative;overflow:hidden;page-break-after:always;
+    color:var(--ink);font-size:var(--t-body);line-height:1.5}
+  .page:last-child{page-break-after:auto}
+  .ph{position:absolute;top:0;left:0;right:0;height:18mm;padding:8mm 16mm 0;
+    display:flex;align-items:flex-end;justify-content:space-between;
+    border-bottom:1px solid var(--grey-100)}
+  .ph .brand{display:flex;align-items:center;gap:8px}
+  .ph .brand .dot{width:10px;height:10px;border-radius:2px;background:var(--primary)}
+  .ph .brand .t{font-size:var(--t-small);color:var(--grey-900);font-weight:600}
+  .ph .meta{font-size:var(--t-caption);color:var(--grey-600)}
+  .pf{position:absolute;left:0;right:0;bottom:0;height:14mm;padding:0 16mm;
+    display:flex;align-items:center;justify-content:space-between;
+    color:var(--grey-600);font-size:var(--t-caption);border-top:1px solid var(--grey-100)}
+  .pf .pn b{color:var(--primary);font-weight:700;font-variant-numeric:tabular-nums}
+  .pbody{position:absolute;top:18mm;left:16mm;right:16mm;bottom:14mm;padding-top:14mm;overflow:hidden}
+
+  /* ---- Typography ----------------------------------------------------- */
+  h1.t{font-size:var(--t-h1);line-height:1.05;letter-spacing:-0.01em;margin:0;color:var(--grey-900);font-weight:700}
+  h2.t{font-size:var(--t-h2);line-height:1.15;margin:0 0 5mm;color:var(--grey-900);font-weight:700;letter-spacing:-0.005em}
+  h3.t{font-size:var(--t-h3);margin:0 0 3mm;font-weight:600;color:var(--grey-900)}
+  .pbody h2.t:not(:first-child){margin-top:8mm}
+  .pbody h3.t:not(:first-child){margin-top:6mm}
+  p{margin:0 0 8px}
+  .lede{color:var(--grey-900);font-size:11pt;line-height:1.55}
+  .muted{color:var(--grey-600)}
+  .eyebrow{font-size:var(--t-caption);letter-spacing:.18em;text-transform:uppercase;color:var(--primary);font-weight:600}
+
+  /* ---- Cover ---------------------------------------------------------- */
+  .cover{background:#fff}
+  .cover .rail{position:absolute;left:0;top:0;bottom:0;width:18mm;background:var(--primary)}
+  .cover .rail .badge{position:absolute;top:18mm;left:50%;transform:translateX(-50%);
+    width:11mm;height:11mm;border-radius:50%;background:#fff;display:flex;
+    align-items:center;justify-content:center;color:var(--primary);font-weight:800;font-size:10pt}
+  .cover .rail .vt{position:absolute;bottom:14mm;left:50%;
+    writing-mode:vertical-rl;transform:translateX(-50%) rotate(180deg);
+    color:rgba(255,255,255,.85);font-size:8.5pt;letter-spacing:.3em;text-transform:uppercase}
+  .cover-body{position:absolute;left:30mm;right:18mm;top:0;bottom:0;
+    padding:22mm 0 18mm;display:flex;flex-direction:column}
+  .cover-org{display:inline-flex;gap:14px;align-items:center;color:var(--grey-900);
+    font-size:11pt;letter-spacing:.18em;text-transform:uppercase;font-weight:700;margin-bottom:8mm}
+  .cover-org .logo{width:42px;height:42px;display:block;flex:none}
+  .cover h1{margin:8mm 0 4mm;font-size:46pt;line-height:1;letter-spacing:-0.02em;color:var(--grey-900);font-weight:700}
+  .cover h1 .em{color:var(--primary);display:block}
+  .cover-eyebrow{display:inline-flex;gap:10px;align-items:center;color:var(--grey-600);
+    font-size:var(--t-small);letter-spacing:.22em;text-transform:uppercase;margin-top:2mm}
+  .cover-eyebrow .pip{width:24px;height:1.5px;background:var(--primary);display:inline-block}
+  .cover .sub{color:var(--grey-900);font-size:13pt;font-weight:500;max-width:140mm;margin-top:10mm;line-height:1.45}
+  .cover .dept-chain{display:flex;flex-wrap:wrap;align-items:center;gap:10px;
+    margin-top:9mm;padding:5mm 6mm;border:1px solid var(--grey-200);
+    border-left:3px solid var(--primary);background:var(--grey-100);border-radius:6px;
+    font-size:10pt;color:var(--grey-600);font-weight:500}
+  .cover .dept-chain .sep{color:var(--grey-300);font-weight:400}
+  .cover .dept-chain .dept.current{color:var(--primary);font-weight:700}
+  .cover .pillars{margin-top:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .pillar{border:1px solid var(--grey-200);border-radius:10px;padding:14px 14px 16px;background:#fff}
+  .pillar .pi{width:30px;height:30px;border-radius:8px;background:var(--primary-tint);
+    color:var(--primary);display:flex;align-items:center;justify-content:center;margin-bottom:10px;font-weight:700}
+  .pillar h4{margin:0 0 4px;font-size:11pt;font-weight:700}
+  .pillar p{margin:0;color:var(--grey-600);font-size:var(--t-small);line-height:1.45}
+  .cover .meta-row{margin-top:7mm;padding-top:5mm;border-top:1px solid var(--grey-100);
+    display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
+    color:var(--grey-600);font-size:var(--t-small)}
+  .meta-row .vbig{color:var(--grey-900);font-weight:700;font-size:11pt;letter-spacing:.05em}
+  .meta-row .stack{display:flex;flex-direction:column;gap:2px}
+
+  /* ---- TOC ------------------------------------------------------------ */
+  .toc-grid{display:grid;grid-template-columns:1fr 1fr;column-gap:14mm;row-gap:0}
+  .toc-part{grid-column:1 / -1;margin:6mm 0 3mm;padding-bottom:2mm;border-bottom:1px solid var(--primary-tint);
+    color:var(--primary);font-size:var(--t-caption);letter-spacing:.18em;text-transform:uppercase;font-weight:700}
+  .toc-part:first-child{margin-top:0}
+  .toc-row{display:grid;grid-template-columns:24px 1fr auto;gap:8px;align-items:baseline;
+    padding:5px 0;border-bottom:1px dotted var(--grey-200);font-size:var(--t-small)}
+  .toc-row .n{color:var(--primary);font-weight:700;font-variant-numeric:tabular-nums}
+  .toc-row .ti{color:var(--grey-900)}
+  .toc-row .p{color:var(--grey-600);font-variant-numeric:tabular-nums}
+
+  /* ---- Compact part divider ------------------------------------------ */
+  .partdiv{display:inline-flex;align-items:center;gap:10px;background:var(--primary-variant);
+    color:#fff;border-radius:999px;padding:5px 14px 5px 5px;margin-bottom:7mm;
+    font-size:9pt;letter-spacing:.18em;text-transform:uppercase;font-weight:700}
+  .partdiv .p{display:inline-block;background:rgba(255,255,255,.18);border-radius:999px;
+    padding:2px 9px;font-family:var(--mono);font-size:8.5pt;letter-spacing:.04em}
+
+  /* ---- Tables -------------------------------------------------------- */
+  .tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:var(--t-small)}
+  .tbl thead th{background:var(--primary);color:#fff;text-align:left;padding:7px 10px;
+    font-size:var(--t-caption);letter-spacing:.06em;text-transform:uppercase;font-weight:600}
+  .tbl thead th:first-child{border-top-left-radius:8px}
+  .tbl thead th:last-child{border-top-right-radius:8px}
+  .tbl tbody td{padding:5.5px 10px;border-bottom:1px solid var(--grey-100);vertical-align:top;color:var(--grey-900)}
+  .tbl tbody tr:nth-child(even) td{background:#FAFAFB}
+  .tbl .tag{display:inline-block;padding:2px 8px;border-radius:999px;
+    background:var(--primary-tint);color:var(--primary-variant);
+    font-size:7.5pt;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+  .tbl .tag.b{background:var(--accent-blue-tint);color:#08436B}
+  .tbl .tag.o{background:#FCE6DF;color:#8A3120}
+  .tbl .tag.r{background:var(--error-tint);color:#7A0716}
+  .tbl code, code{font-family:var(--mono);font-size:7.8pt;background:var(--grey-150);
+    padding:1px 5px;border-radius:4px;color:var(--grey-900)}
+
+  /* ---- Callouts ------------------------------------------------------ */
+  .callout{border-radius:10px;padding:12px 14px;display:grid;
+    grid-template-columns:18px 1fr;gap:10px;align-items:flex-start;
+    font-size:var(--t-small);line-height:1.5}
+  .callout .ico{width:18px;height:18px;border-radius:50%;display:flex;
+    align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:10pt}
+  .callout.info{background:var(--accent-blue-tint);color:#0A4F7A}
+  .callout.info .ico{background:var(--accent-blue)}
+  .callout.success{background:var(--primary-tint-soft);color:var(--primary-variant)}
+  .callout.success .ico{background:var(--primary)}
+  .callout.warn{background:var(--warn-bg);color:#7B5A0F}
+  .callout.warn .ico{background:#C28B14}
+  .callout.danger{background:#FBE9EC;color:#7A0716}
+  .callout.danger .ico{background:var(--error)}
+
+  /* ---- Code blocks --------------------------------------------------- */
+  .code{background:#0F1A18;color:#E8F1EE;border-radius:10px;padding:11px 14px;
+    font-family:var(--mono);font-size:var(--t-mono);line-height:1.5;
+    white-space:pre-wrap;word-break:break-word;border:1px solid #08332A}
+  .code .c{color:#7FB29B}
+  .code .k{color:#9FE3C9}
+  .code .s{color:#F2D88B}
+  .code .ok{color:#9FE3C9;font-weight:700}
+  .code .bad{color:#F39A9A;font-weight:700}
+  .code.light{background:var(--grey-150);color:var(--grey-900);border-color:var(--grey-200)}
+
+  /* ---- Phase strip --------------------------------------------------- */
+  .phase-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:5mm}
+  .ps{border:1px solid var(--grey-200);border-radius:8px;padding:8px 10px;background:#fff}
+  .ps .n{font-family:var(--mono);font-size:7.5pt;color:var(--grey-600);letter-spacing:.06em}
+  .ps .l{font-size:9pt;font-weight:700;color:var(--grey-900);margin-top:2px}
+  .ps.active{background:var(--primary);border-color:var(--primary)}
+  .ps.active .n,.ps.active .l{color:#fff}
+
+  /* ---- Architecture -------------------------------------------------- */
+  .arch{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .ac{border:1px solid var(--grey-200);border-radius:10px;padding:10px;background:#fff;min-height:24mm;
+    display:flex;flex-direction:column;justify-content:space-between}
+  .ac .lbl{font-size:7.5pt;letter-spacing:.1em;text-transform:uppercase;color:var(--grey-600);font-weight:600}
+  .ac .nm{font-size:10pt;font-weight:700;color:var(--grey-900);overflow-wrap:break-word;margin-top:4px}
+  .ac .ds{font-size:8pt;color:var(--grey-600);margin-top:6px;line-height:1.4}
+  .ac.brain{background:var(--primary);border-color:var(--primary)}
+  .ac.brain .lbl,.ac.brain .nm,.ac.brain .ds{color:#fff}
+  .ac.brain .lbl{color:rgba(255,255,255,.85)}
+  .ac.brain .ds{color:rgba(255,255,255,.9)}
+  .ac.target{background:var(--primary-tint-soft);border-color:var(--primary-tint)}
+
+  /* ---- KPIs ---------------------------------------------------------- */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .kpi{border:1px solid var(--grey-200);border-radius:10px;padding:12px 14px;background:#fff}
+  .kpi .v{font-family:var(--mono);font-size:22pt;color:var(--primary);font-weight:700;letter-spacing:-0.02em;line-height:1}
+  .kpi .l{font-size:8pt;color:var(--grey-600);margin-top:6px;letter-spacing:.04em;text-transform:uppercase}
+
+  /* ---- Steps --------------------------------------------------------- */
+  .steps{display:flex;flex-direction:column;gap:6px}
+  .step{display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:flex-start;
+    border:1px solid var(--grey-200);border-radius:10px;padding:9px 12px;background:#fff}
+  .step .b{width:24px;height:24px;border-radius:50%;background:var(--primary);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:9pt;font-weight:700;font-variant-numeric:tabular-nums}
+  .step h5{margin:0 0 2px;font-size:10pt;font-weight:700;color:var(--grey-900)}
+  .step p{margin:0;font-size:8.5pt;color:var(--grey-700);line-height:1.4}
+
+  /* ---- Item rows ----------------------------------------------------- */
+  .item-rows{border-top:1px solid var(--grey-100)}
+  .ir{display:grid;grid-template-columns:38% 1fr;gap:10px;padding:6px 0;border-bottom:1px solid var(--grey-100);font-size:var(--t-small)}
+  .ir .n{color:var(--grey-900);font-weight:700}
+  .ir .d{color:var(--grey-700);line-height:1.45}
+
+  /* ---- Cheat sheet --------------------------------------------------- */
+  .cheat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .cheat .card{border:1px solid var(--grey-200);border-radius:10px;padding:12px;background:#fff}
+  .cheat .card h4{margin:0 0 6px;font-size:10pt;font-weight:700;display:flex;align-items:center;gap:8px}
+  .cheat .card h4 .ic{width:18px;height:18px;border-radius:5px;background:var(--primary-tint);
+    color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:9pt;font-weight:700}
+  .cheat .card ul{margin:0;padding:0 0 0 14px;font-size:8.5pt;color:var(--grey-700);line-height:1.45}
+  .cheat .card li{margin-bottom:3px}
+
+  /* ---- Grids & utility ---------------------------------------------- */
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  ul.dewa{list-style:none;padding-left:0;margin:0 0 6px}
+  ul.dewa li{position:relative;padding-left:14px;margin-bottom:4px;font-size:var(--t-small);color:var(--grey-900)}
+  ul.dewa li::before{content:"";position:absolute;left:0;top:5px;width:8px;height:8px;border-radius:2px;background:var(--primary)}
+  ul.clean{padding-left:18px;margin:0 0 6px;font-size:var(--t-small);color:var(--grey-900)}
+  ul.clean li{margin-bottom:3px;line-height:1.45}
+  .panel{border:1px solid var(--grey-200);border-radius:10px;padding:12px 14px;background:#fff}
+  .panel h4{margin:0 0 4px;font-size:10pt;font-weight:700;color:var(--grey-900)}
+  .panel p{margin:0;font-size:8.5pt;color:var(--grey-700);line-height:1.45}
+
+  /* Decision block — lighter than a callout, for step-by-step walkthroughs */
+  .decision{border:1px solid var(--primary-tint);border-left:3px solid var(--primary);
+    border-radius:8px;padding:9px 12px;background:var(--primary-tint-soft);
+    font-size:var(--t-small);color:var(--primary-variant);line-height:1.5}
+  .decision b{color:var(--primary-variant)}
+  .decision.warn{border-color:#E9D38E;border-left-color:#C28B14;background:var(--warn-bg);color:#7B5A0F}
+  .decision.warn b{color:#7B5A0F}
+
+  /* ---- Print --------------------------------------------------------- */
+  @media print{
+    body{background:#fff;padding:0}
+    .page{box-shadow:none;margin:0;page-break-after:always;break-after:page;break-inside:avoid}
+    .page:last-child{page-break-after:auto;break-after:auto}
+    *,*::before,*::after{
+      -webkit-print-color-adjust:exact!important;
+      print-color-adjust:exact!important;
+      color-adjust:exact!important}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== Page 1 — Cover ============================================== -->
+<section class="page cover" data-screen-label="01 Cover">
+  <div class="rail">
+    <div class="badge">v1.0</div>
+    <div class="vt">DEWA · ADK · Fallback Orchestrator</div>
+  </div>
+  <div class="cover-body">
+    <div class="cover-org">
+      <svg class="logo" viewBox="0 0 668 671" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="DEWA">
+        <path d="M10.1124 305.569C10.1124 298.585 10.6179 291.713 11.0673 284.841C15.9354 217.814 44.5437 154.743 91.7252 107.017C174.308 23.6863 300.184 1.34806 406.269 51.1975C417.994 53.1093 429.602 55.6857 441.037 58.9143C395.293 30.0236 342.319 14.731 288.259 14.8104C128.606 15.3074 -0.432866 145.467 0.00208065 305.569C-0.305456 386.865 33.4917 464.544 93.1295 519.611C86.9002 509.263 81.2739 498.562 76.2789 487.561C33.3643 436.706 9.9081 372.19 10.1124 305.569Z" fill="url(#dewa-paint0)"/>
+        <path fill-rule="evenodd" clip-rule="evenodd" d="M69.8974 238.657C118.591 122.275 232.474 46.8334 358.328 47.5861C440.528 47.8248 519.265 80.8113 577.205 139.284C635.145 197.757 667.538 276.923 667.255 359.355C667.207 485.567 591.257 599.289 474.895 647.381C358.533 695.473 224.735 668.439 136.024 578.911C47.3124 489.383 21.2034 355.04 69.8974 238.657ZM104.028 407.829C141.631 497.778 229.618 556.106 326.876 555.559C459.133 555.093 566.015 447.279 565.704 314.649C565.68 217.115 507.001 129.224 417.086 92.043C327.171 54.8619 223.771 75.7312 155.2 144.9C86.6292 214.068 66.4251 317.88 104.028 407.829Z" fill="url(#dewa-paint1)"/>
+        <path d="M576.899 305.624C576.946 205.481 525.699 112.332 441.196 58.969C429.649 55.7469 417.928 53.1893 406.09 51.3086C435.534 65.1455 462.352 84.0148 485.344 107.072C503.231 125.269 518.608 145.785 531.065 168.074C592.302 277.791 573.598 414.923 485.232 504.12C433.183 556.683 362.369 586.243 288.502 586.243C214.634 586.243 143.82 556.683 91.7714 504.12C86.4915 498.881 81.6049 493.305 76.8306 487.616C81.8256 498.617 87.4519 509.318 93.6811 519.666C146.707 569.068 216.433 596.481 288.81 596.383C448.423 595.855 577.396 465.686 576.899 305.624V305.624Z" fill="url(#dewa-paint2)"/>
+        <path d="M143.165 94.6795C196.528 40.7436 269.157 10.407 344.922 10.407C420.687 10.407 493.316 40.7436 546.679 94.6795C564.991 113.337 580.761 134.341 593.58 157.146C604.928 170.603 615.148 184.978 624.136 200.123C577.14 62.8162 437.859 -20.1202 295.147 4.22383C152.435 28.5679 48.3321 153.021 49.2512 298.188C49.2512 308.947 49.869 319.367 50.88 329.788C52.5544 311.927 55.7872 294.248 60.541 276.953C65.4526 208.24 94.7674 143.569 143.165 94.6795V94.6795Z" fill="url(#dewa-paint3)"/>
+        <path d="M344.689 596.322C440.64 595.67 530.396 548.677 585.776 470.097C641.157 391.517 655.372 290.985 623.958 200.063C614.971 184.918 604.751 170.543 593.403 157.086C656.087 269.584 636.959 410.103 546.502 501.637C493.169 555.629 420.529 586.004 344.745 586.004C268.961 586.004 196.321 555.629 142.987 501.637C89.2914 447.618 59.2223 374.401 59.4088 298.128C59.4088 291.031 59.8019 283.934 60.3636 276.893C55.6097 294.188 52.377 311.867 50.7026 329.728C66.3003 480.906 193.131 595.92 344.689 596.322V596.322Z" fill="url(#dewa-paint4)"/>
+        <defs>
+          <linearGradient id="dewa-paint0" x1="502.056" y1="128.929" x2="202.813" y2="-63.2795" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#FEF6F5"/><stop offset="0.07" stop-color="#FDEFF0"/>
+            <stop offset="0.17" stop-color="#FBDBE1"/><stop offset="0.29" stop-color="#F8BAC8"/>
+            <stop offset="0.42" stop-color="#F38DA6"/><stop offset="0.57" stop-color="#ED537A"/>
+            <stop offset="0.73" stop-color="#E50D46"/><stop offset="0.76" stop-color="#E4003C"/>
+          </linearGradient>
+          <linearGradient id="dewa-paint1" x1="46.3399" y1="339.767" x2="475.329" y2="780.141" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#F5F9ED"/><stop offset="0.24" stop-color="#98C449"/>
+            <stop offset="0.33" stop-color="#91C04A"/><stop offset="0.47" stop-color="#7EB54C"/>
+            <stop offset="0.63" stop-color="#5EA350"/><stop offset="0.82" stop-color="#338A56"/>
+            <stop offset="1" stop-color="#006D5C"/>
+          </linearGradient>
+          <linearGradient id="dewa-paint2" x1="54.066" y1="-130.926" x2="54.066" y2="730.807" gradientUnits="userSpaceOnUse">
+            <stop stop-color="white"/><stop offset="1" stop-color="#97C347"/>
+          </linearGradient>
+          <linearGradient id="dewa-paint3" x1="698.62" y1="252.618" x2="682.82" y2="-20.4573" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#EAF0FA"/><stop offset="0.15" stop-color="#E6EEF9"/>
+            <stop offset="0.28" stop-color="#DCE8F6"/><stop offset="0.41" stop-color="#C9DEF1"/>
+            <stop offset="0.53" stop-color="#B0D0EA"/><stop offset="0.65" stop-color="#8FBEE1"/>
+            <stop offset="0.77" stop-color="#66A8D6"/><stop offset="0.89" stop-color="#378EC9"/>
+            <stop offset="1" stop-color="#0070BA"/>
+          </linearGradient>
+          <linearGradient id="dewa-paint4" x1="175.762" y1="145.888" x2="175.762" y2="580.911" gradientUnits="userSpaceOnUse">
+            <stop stop-color="white"/><stop offset="1" stop-color="#C7DC9A"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      Dubai Electricity &amp; Water Authority
+    </div>
+    <h1>Fallback<span class="em">Orchestrator</span></h1>
+    <div class="cover-eyebrow"><span class="pip"></span>Agent Development Kit &middot; Skill User Manual</div>
+    <p class="sub">A two-layer (model + harness) fallback decider that turns ad-hoc retry behaviour into deterministic, auditable recovery — works across Claude, GPT, Gemini, Llama, and Mistral.</p>
+    <div class="dept-chain">
+      <span class="dept">Innovation &amp; the Future</span>
+      <span class="sep">&rsaquo;</span>
+      <span class="dept">Digital Solutions &amp; Services</span>
+      <span class="sep">&rsaquo;</span>
+      <span class="dept current">Agent Development Kit</span>
+    </div>
+    <div class="pillars">
+      <div class="pillar"><div class="pi">D</div><h4>Detect</h4><p>Hooks watch for tool failures, weak output, timeouts, and harness errors in real time.</p></div>
+      <div class="pillar"><div class="pi">R</div><h4>Route</h4><p>Deterministic decider picks the smallest transition that can recover the task.</p></div>
+      <div class="pillar"><div class="pi">P</div><h4>Preserve</h4><p>Handoff packet carries state, facts, constraints, and uncertainty forward.</p></div>
+    </div>
+    <div class="meta-row">
+      <div class="stack"><span>Document</span><span class="vbig">Version 1.0</span></div>
+      <div class="stack"><span>Released</span><span class="vbig">May 2026</span></div>
+      <div class="stack"><span>Classification</span><span class="vbig">Internal Use Only</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Page 2 — Table of Contents ================================== -->
+<section class="page" data-screen-label="02 Contents">
+  <header class="ph"><div class="brand"><span class="dot"></span><span class="t">Fallback Orchestrator</span></div><div class="meta">v1.0 &middot; May 2026</div></header>
+  <div class="pbody">
+    <h1 class="t">Contents</h1>
+    <p class="lede muted">A guided tour from concept to operation, hooks, guardrails, and reference.</p>
+
+    <div class="toc-grid" style="margin-top:8mm">
+      <div class="toc-part">Part 1 &middot; Foundation</div>
+      <div class="toc-row"><span class="n">1.1</span><span class="ti">Architecture &amp; Mental Model</span><span class="p">03</span></div>
+      <div class="toc-row"><span class="n">1.2</span><span class="ti">Invocation &amp; Triggers</span><span class="p">04</span></div>
+      <div class="toc-row"><span class="n">1.3</span><span class="ti">Inputs &amp; Outputs</span><span class="p">05</span></div>
+      <div class="toc-row"><span class="n">1.4</span><span class="ti">Decision Lifecycle</span><span class="p">06</span></div>
+
+      <div class="toc-part">Part 2 &middot; Operation</div>
+      <div class="toc-row"><span class="n">2.1</span><span class="ti">Model Fallback Ladder</span><span class="p">07</span></div>
+      <div class="toc-row"><span class="n">2.2</span><span class="ti">Harness Fallback Matrix</span><span class="p">08</span></div>
+      <div class="toc-row"><span class="n">2.3</span><span class="ti">Decision Rules &amp; Loop Detector</span><span class="p">09</span></div>
+      <div class="toc-row"><span class="n">2.4</span><span class="ti">Worked Walkthrough</span><span class="p">10</span></div>
+
+      <div class="toc-part">Part 3 &middot; Hooks &amp; Guardrails</div>
+      <div class="toc-row"><span class="n">3.1</span><span class="ti">Hooks Reference</span><span class="p">11</span></div>
+      <div class="toc-row"><span class="n">3.2</span><span class="ti">Guardrails Reference</span><span class="p">12</span></div>
+      <div class="toc-row"><span class="n">3.3</span><span class="ti">Telemetry &amp; Self-Check</span><span class="p">13</span></div>
+
+      <div class="toc-part">Part 4 &middot; Reference</div>
+      <div class="toc-row"><span class="n">4.1</span><span class="ti">Troubleshooting</span><span class="p">14</span></div>
+      <div class="toc-row"><span class="n">4.2</span><span class="ti">Cheat Sheet</span><span class="p">15</span></div>
+      <div class="toc-row"><span class="n">4.3</span><span class="ti">Document Sign-off</span><span class="p">16</span></div>
+    </div>
+  </div>
+  <footer class="pf"><div class="cls">Internal Use Only</div><div class="pn">Page <b>02</b> / 16</div></footer>
+</section>
+
+<!-- ===== Page 3 — 1.1 Architecture =================================== -->
+<section class="page" data-screen-label="03 Architecture">
+  <header class="ph"><div class="brand"><span class="dot"></span><span class="t">Fallback Orchestrator</span></div><div class="meta">v1.0 &middot; May 2026</div></header>
+  <div class="pbody">
+    <div class="partdiv"><span class="p">01</span>Foundation</div>
+    <h1 class="t">Architecture &amp; Mental Model</h1>
+    <p class="lede muted">Two layers can fail in an agentic workflow — the model and the harness. The orchestrator decides which one to move on, and how far.</p>
+
+    <h2 class="t" style="margin-top:7mm">The two-layer view</h2>
+    <div class="arch">
+      <div class="ac brain"><div class="lbl">Layer A</div><div class="nm">Model</div><div class="ds">The LLM call itself: reasoning, generation, schema adherence.</div></div>
+      <div class="ac target"><div class="lbl">Layer B</div><div class="nm">Harness</div><div class="ds">The execution environment: tools, repo, tests, browser, CI.</div></div>
+      <div class="ac"><div class="lbl">Decider</div><div class="nm">fallback_decider.py</div><div class="ds">Pure function — event JSON in, decision JSON out. No I/O.</div></div>
+      <div class="ac"><div class="lbl">Signals</div><div class="nm">Hooks &amp; Guardrails</div><div class="ds">Detect failure, enforce ceilings, route to the decider.</div></div>
+    </div>
+
+    <h2 class="t">Principle</h2>
+    <p>Fallback is a <b>controlled transition, not a restart</b>. Every decision preserves the original request, current state, verified facts, tool outputs, constraints, and open risks before moving to another model or harness. The smallest transition that can recover the task is always preferred.</p>
+
+    <h2 class="t">Where it lives</h2>
+    <ul class="dewa">
+      <li><b>Skill folder:</b> <code>.claude/skills/fallback-orchestrator/</code></li>
+      <li><b>Decider:</b> <code>scripts/fallback_decider.py</code> — deterministic, vendor-neutral, 22 passing tests</li>
+      <li><b>Hooks:</b> <code>hooks/*.ps1</code> — six Windows PowerShell hooks registered in <code>.claude/settings.local.json</code></li>
+      <li><b>Guardrails:</b> <code>guardrails/</code> — three inline in the decider, four standalone tools</li>
+      <li><b>Fixtures:</b> <code>examples/*.json</code> — ten canonical scenarios exercised by the test suite</li>
+    </ul>
+
+    <div class="callout success" style="margin-top:6mm">
+      <div class="ico">&#10003;</div>
+      <div>Model names are <b>configuration, not hardcoded truth</b>. The same decider serves Claude, GPT, Gemini, Llama, and Mistral — locked by a vendor-neutrality test.</div>
+    </div>
+  </div>
+  <footer class="pf"><div class="cls">Internal Use Only</div><div class="pn">Page <b>03</b> / 16</div></footer>
+</section>
+
+<!-- ===== Page 4 — 1.2 Invocation ===================================== -->
+<section class="page" data-screen-label="04 Invocation">
+  <header class="ph"><div class="brand"><span class="dot"></span><span class="t">Fallback Orchestrator</span></div><div class="meta">v1.0 &middot; May 2026</div></header>
+  <div class="pbody">
+    <h1 class="t">Invocation &amp; Triggers</h1>
+    <p class="lede muted">The skill auto-invokes the moment the conversation surfaces a model or harness failure — no slash command required.</p>
+
+    <h2 class="t">Auto-invoke signals</h2>
+    <table class="tbl">
+      <thead><tr><th style="width:22%">Class</th><th>Signal in conversation</th><th style="width:18%">Layer</th></tr></thead>
+      <tbody>
+        <tr><td><span class="tag">API error</span></td><td>Timeout, 429 rate-limit, 5xx, 529 overloaded, schema/JSON parse failure, context-window exceeded</td><td>Model</td></tr>
+        <tr><td><span class="tag b">Quality</span></td><td>User flags answer as wrong / weak / hallucinated / missed the point</td><td>Model</td></tr>
+        <tr><td><span class="tag o">Harness</span></td><td>Repeated tool failures, Permission denied, ENOENT, command not found, failing tests, CI red</td><td>Harness</td></tr>
+        <tr><td><span class="tag o">State</span></td><td>Browser / auth / deploy state unknown or unverifiable</td><td>Harness</td></tr>
+        <tr><td><span class="tag r">Budget</span></td><td>Cost overrun, latency overrun, explicit budget mention</td><td>Model</td></tr>
+        <tr><td><span class="tag">Direct ask</span></td><td>"What should I do when X fails", "fall back to another model", "retry strategy"</td><td>Either</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="t">When NOT to invoke</h2>
+    <ul class="dewa">
+      <li>Routine code questions with no failure context</li>
+      <li>Successful model calls — the skill is a recovery tool, not a router</li>
+      <li>Generic "which model should I use" questions absent of a failure signal</li>
+    </ul>
+
+    <h2 class="t">Manual invocation</h2>
+    <p>The decider can be called directly with a JSON event file. Use this for testing, telemetry replay, or building higher-level routines on top of the skill.</p>
+    <pre class="code"><span class="c"># PowerShell — run a fixture through the decider</span>
+python .claude\skills\fallback-orchestrator\scripts\fallback_decider.py `
+  --input .claude\skills\fallback-orchestrator\examples\model-timeout-first-attempt.json</pre>
+  </div>
+  <footer class="pf"><div class="cls">Internal Use Only</div><div class="pn">Page <b>04</b> / 16</div></footer>
+</section>
+
+<!-- ===== Page 5 — 1.3 Inputs & Outputs =============================== -->
+<section class="page" data-screen-label="05 Inputs and Outputs">
+  <header class="ph"><div class="brand"><span class="dot"></span><span class="t">Fallback Orchestrator</span></div><div class="meta">v1.0 &middot; May 2026</div></header>
+  <div class="pbody">
+    <h1 class="t">Inputs &amp; Outputs</h1>
+    <p class="lede muted">Event in, decision out. Both are flat JSON; the schema is the contract.</p>
+
+    <h2 class="t">Input event fields</h2>
+    <div class="item-rows">
+      <div class="ir"><div class="n">task_type</div><div class="d"><code>routine</code>, <code>coding</code>, <code>debugging</code>, <code>architecture</code>, <code>spec</code>, <code>review</code>, <code>security</code>, <code>visual</code>, <code>auth</code>, <code>deploy</code>, <code>ci</code> &hellip;</div></div>
+      <div class="ir"><div class="n">failure_layer</div><div class="d"><code>model</code>, <code>harness</code>, or <code>both</code></div></div>
+      <div class="ir"><div class="n">failure_reason</div><div class="d">Model: <code>timeout</code>, <code>rate_limit</code>, <code>overloaded</code>, <code>weak_output</code>, <code>schema_violation</code>, <code>cost</code>. Harness: <code>tool_failure</code>, <code>tests</code>, <code>environment</code>, <code>visual_unknown</code>, <code>ci_failure</code>&hellip;</div></div>
+      <div class="ir"><div class="n">primary_model / equivalent_model / cheaper_model</div><div class="d">Model identifiers — configuration, not hardcoded</div></div>
+      <div class="ir"><div class="n">current_harness</div><div class="d"><code>Codex/agentic</code>, <code>Claude/chat</code>, <code>browser/manual</code>, <code>CI</code></div></div>
+      <div class="ir"><div class="n">attempt_count</div><div class="d">Integer &ge; 0. Resets on any successful tool result or verified state change</div></div>
+      <div class="ir"><div class="n">required_capabilities</div><div class="d"><code>tool_use</code>, <code>vision</code>, <code>long_context</code>, <code>json_schema</code>, <code>test_execution</code></div></div>
+      <div class="ir"><div class="n">cost_budget_usd, latency_budget_ms, spent_so_far_usd, latency_p50_ms</div><div class="d">Optional budget envelope; triggers downshift or faster-equivalent routing</div></div>
+      <div class="ir"><div class="n">last_decision</div><div class="d">Optional <code>{layer, reason}</code> from previous fallback — feeds the loop detector. Set only after a real transition failed.</div></div>
+    </div>
+
+    <h2 class="t">Decision output (stdout JSON)</h2>
+    <pre class="code light">{
+  "decision_id": "<span class="s">cd30423d-7198-40b5-9914-42c10a4bbfdb</span>",
+  "layer":       "<span class="s">model</span>",
+  "action":      "<span class="s">switch_to_nearest_equivalent_model</span>",
+  "target":      "<span class="s">model-y</span>",
+  "reason":      "<span class="s">Task needs equivalent capability after the clarified retry failed.</span>",
+  "handoff_required": true,
+  "notes":       [ "<span class="s">Preserve reasoning constraints, tool outputs, schemas, and open risks.</span>" ]
+}</pre>
+
+    <div class="callout info" style="margin-top:5mm"><div class="ico">i</div><div>Exit codes: <code>0</code> = decision returned · <code>1</code> = invalid inputs · <code>2</code> = unrecoverable (config-bail or budget exhausted).</div></div>
+  </div>
+  <footer class="pf"><div class="cls">Internal Use Only</div><div class="pn">Page <b>05</b> / 16</div></footer>
+</section>
+
+<!-- ===== Page 6 — 1.4 Lifecycle ====================================== -->
+<section class="page" data-screen-label="06 Lifecycle">
+  <header class="ph"><div class="brand"><span class="dot"></span><span class="t">Fallback Orchestrator</span></div><div class="meta">v1.0 &middot; May 2026</div></header>
+  <div class="pbody">
+    <h1 class="t">Decision Lifecycle</h1>
+    <p class="lede muted">Six phases run end-to-end, from signal detection to human handoff if all transitions are exhausted.</p>
+
+    <div class="phase-strip" style="margin-top:7mm">
+      <div class="ps"><div class="n">PHASE 1</div><div class="l">Detect</div></div>
+      <div class="ps"><div class="n">PHASE 2</div><div class="l">Collect</div></div>
+      <div class="ps active"><div class="n">PHASE 3</div><div class="l">Decide</div></div>
+      <div class="ps"><div class="n">PHASE 4</div><div class="l">Transition</div></div>
+      <div class="ps"><div class="n">PHASE 5</div><div class="l">Verify</div></div>
+      <div class="ps"><div class="n">PHASE 6</div><div class="l">Escalate</div></div>
+    </div>
+
+    <div class="steps">
+      <div class="step"><div class="b">1</div><div><h5>Detect</h5><p>Hooks (PostToolUse, UserPromptSubmit, SessionStart) classify the failure signal and raise a toast.</p></div></div>
+      <div class="step"><div class="b">2</div><div><h5>Collect</h5><p>Skill assembles an event JSON: task type, failure layer, reason, attempt count, required capabilities, budgets, last decision.</p></div></div>
+      <div class="step"><div class="b">3</div><div><h5>Decide</h5><p><code>fallback_decider.py</code> returns <code>{layer, action, target, reason, handoff_required, notes}</code> plus a UUID decision id.</p></div></div>
+      <div class="step"><div class="b">4</div><div><h5>Transition</h5><p>Issue the handoff prompt — same model retry, switch to equivalent, downshift, or change harness — preserving state.</p></div></div>
+      <div class="step"><div class="b">5</div><div><h5>Verify</h5><p>On success the attempt counter resets to zero; on failure the loop detector primes the next iteration.</p></div></div>
+      <div class="step"><div class="b">6</div><div><h5>Escalate</h5><p>If the attempt ceiling is hit or a loop is detected, produce a structured human-handoff packet and stop.</p></div></div>
+    </div>
+
+    <div class="kpis" style="margin-top:7mm">
+      <div class="kpi"><div class="v">2</div><div class="l">Max Attempts</div></div>
+      <div class="kpi"><div class="v">6</div><div class="l">Phases</div></div>
+      <div class="kpi"><div class="v">10</div><div class="l">Fixtures</div></div>
+      <div class="kpi"><div class="v">22</div><div class="l">Tests Passing</div></div>
+    </div>
+  </div>
+  <footer class="pf"><div class="cls">Internal Use Only</div><div class="pn">Page <b>06</b> / 16</div></footer>
+</section>
+
+<!-- ===== Page 7 — 2.1 Model Fallback Ladder ========================== -->
+<section class="page" data-screen-label="07 Model Fallback">
+  <header class="ph"><div class="brand"><span class="dot"></span><span class="t">Fallback Orchestrator</span></div><div class="meta">v1.0 &middot; May 2026</div></header>
+  <div class="pbody">
+    <div class="partdiv"><span class="p">02</span>Operation</div>
+    <h1 class="t">Model Fallback Ladder</h1>
+    <p class="lede muted">Three rungs, walked in order. Each rung is the smallest transition the decider will allow.</p>
+
+    <div class="steps" style="margin-top:6mm">
+      <div class="step"><div class="b">1</div><div><h5>Retry same model with clearer constraints</h5><p>First failure (<code>attempt_count == 0</code>): restate the task, attach the schema, list verified facts, ask for uncertainty.</p></div></div>
+      <div class="step"><div class="b">2</div><div><h5>Switch to nearest equivalent model</h5><p>Second failure (<code>attempt_count == 1</code>): pick by capability first (tool_use / vision / long_context / json_schema), then quality tier.</p></div></div>
+      <div class="step"><div class="b">3</div><div><h5>Downshift to cheaper / faster</h5><p>Only when remaining task is routine AND none of <code>tool_use</code> / <code>vision</code> / <code>long_context</code> are required.</p></div></div>
+    </div>
+
+    <h2 class="t">Capability preservation matrix</h2>
+    <table class="tbl">
+      <thead><tr><th>Need</th><th>Equivalent must preserve</th><th>Downshift allowed?</th></tr></thead>
+      <tbody>
+        <tr><td>Complex reasoning</td><td>Comparable depth + context</td><td><span class="tag r">No</span></td></tr>
+        <tr><td>Code / repo work</td><td>Tool use, code quality, long context</td><td><span class="tag r">No</span></td></tr>
+        <tr><td>Vision / UI analysis</td><td>Image or browser observation</td><td><span class="tag r">No</span></td></tr>
+        <tr><td>JSON / schema work</td><td>Reliable structured output</td><td><span class="tag o">Only after schema retry</span></td></tr>
+        <tr><td>Routine text work</td><td>Basic instruction following</td><td><span class="tag">Yes</span></td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="t">Special reasons</h2>
+    <ul class="dewa">
+      <li><b>weak_output</b> &mdash; one clarified retry on the same model, then nearest equivalent.</li>
+      <li><b>schema_violation</b> &mdash; same-model retry with the schema attached (requires <code>json_schema</code> capability).</li>
+      <li><b>Latency only:</b> swap to faster equivalent if <code>tool_use</code>/<code>vision</code>/<code>long_context</code> not required.</li>
+      <li><b>Cost + latency exhausted:</b> stop and return partial with reason <code>budget_exhausted</code>.</li>
+    </ul>
+  </div>
+  <footer class="pf"><div class="cls">Internal Use Only</div><div class="pn">Page <b>07</b> / 16</div></footer>
+</section>
+
+<!-- ===== Page 8 — 2.2 Harness Fallback ============================== -->
+<section class="page" data-screen-label="08 Harness Fallback">
+  <header class="ph"><div class="brand"><span class="dot"></span><span class="t">Fallback Orchestrator</span></div><div class="meta">v1.0 &middot; May 2026</div></header>
+  <div class="pbody">
+    <h1 class="t">Harness Fallback Matrix</h1>
+    <p class="lede muted">Four harnesses, each with a defined role. Leave the current one when its strengths no longer apply.</p>
+
+    <div class="arch" style="margin-top:6mm">
+      <div class="ac brain"><div class="lbl">Default</div><div class="nm">Codex / Agentic</div><div class="ds">Repo work, edits, tests, shell, implementation.</div></div>
+      <div class="ac"><div class="lbl">Reason</div><div class="nm">Claude / Chat</div><div class="ds">Fresh reasoning, critique, spec, architecture, planning.</div></div>
+      <div class="ac target"><div class="lbl">Observe</div><div class="nm">Browser / Manual</div><div class="ds">Visual, auth, or deploy state that must be seen directly.</div></div>
+      <div class="ac"><div class="lbl">Truth</div><div class="nm">CI</div><div class="ds">Final authority on build, lint, test, integration, deploy.</div></div>
+    </div>
+
+    <h2 class="t">Routing rules</h2>
+    <table class="tbl">
+      <thead><tr><th>If &hellip;</th><th>Then &hellip;</th></tr></thead>
+      <tbody>
+        <tr><td>Tools cannot read/write, install deps, or run tests</td><td>Codex/agentic &rarr; Claude/chat (diagnose) or CI (truth)</td></tr>
+        <tr><td>Issue is visual / auth / deploy state</td><td>&rarr; Browser/manual with structured handoff packet</td></tr>
+        <tr><td>Local tests pass but confidence is low</td><td>&rarr; CI for final verification</td></tr>
+        <tr><td>CI fails but local cannot reproduce</td><td>Inspect CI logs, then back to Codex/agentic</td></tr>
+        <tr><td>Quality is weak but tools are fine</td><td>Model fallback, not harness fallback</td></tr>
+        <tr><td>Both layers failed</td><td>Choose harness first, then choose model inside it</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout warn" style="margin-top:6mm"><div class="ico">!</div><div>The browser/manual harness always emits a structured packet: URLs, screenshots, credentials placeholders, acceptance criteria. Never hand the human a free-text "please check this".</div></div>
+  </div>
+  <footer class="pf"><div class="cls">Internal Use Only</div><div class="pn">Page <b>08</b> / 16</div></footer>
+</section>
+
+<!-- ===== Page 9 — 2.3 Decision Rules & Loop Detector ================ -->
+<section class="page" data-screen-label="09 Decision Rules">
+  <header class="ph"><div class="brand"><span class="dot"></span><span class="t">Fallback Orchestrator</span></div><div class="meta">v1.0 &middot; May 2026</div></header>
+  <div class="pbody">
+    <h1 class="t">Decision Rules &amp; Loop Detector</h1>
+    <p class="lede muted">Hard ceilings prevent infinite retry; the loop detector recognises when fallback itself is the problem.</p>
+
+    <h2 class="t">Attempt ceiling</h2>
+    <table class="tbl">
+      <thead><tr><th>attempt_count</th><th>Decision</th></tr></thead>
+      <tbody>
+        <tr><td><code>0</code> &mdash; first failure</td><td>Retry same model with clearer constraints</td></tr>
+        <tr><td><code>1</code> &mdash; second failure</td><td>Switch to equivalent model (or harness if harness-layer)</td></tr>
+        <tr><td><code>&ge; 2</code></td><td>Stop retrying; escalate to chat / CI / human handoff</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="t">Loop detector</h2>
+    <p>If <code>last_decision</code> equals the current <code>(layer, reason)</code>, the orchestrator <b>forces escalation to human handoff</b>. The fallback itself is not working.</p>
+    <div class="panel" style="margin-top:3mm"><h4>Recording <code>last_decision</code> correctly</h4><p>Set it only after a <b>real transition</b> fails — model switch, harness switch, or downshift. Do not record it after a same-model clarified retry; otherwise the detector pre-empts the normal ladder and escalates too early.</p></div>
+
+    <h2 class="t">Config-bail (never fallback)</h2>
+    <p>Some failures are <b>not</b> recoverable by retry or model switch. The decider returns exit code <code>2</code> and stops:</p>
+    <ul class="dewa">
+      <li><code>invalid_credentials</code> &mdash; rotate keys, do not retry</li>
+      <li><code>missing_api_key</code> &mdash; configure environment</li>
+      <li><code>malformed_request</code> &mdash; fix caller code</li>
+      <li><code>policy_refusal</code> &mdash; rethink the request, do not coax the model</li>
+      <li><code>cancelled</code> &mdash; respect the user&apos;s intent</li>
+    </ul>
+
+    <div class="callout danger" style="margin-top:5mm"><div class="ico">!</div><div>Never model-fallback for a config-bail reason. Fix the request or the environment instead. The decider enforces this.</div></div>
+  </div>
+  <footer class="pf"><div class="cls">Internal Use Only</div><div class="pn">Page <b>09</b> / 16</div></footer>
+</section>
+
+<!-- ===== Page 10 — 2.4 Walkthrough =================================== -->
+<section class="page" data-screen-label="10 Walkthrough">
+  <header class="ph"><div class="brand"><span class="dot"></span><span class="t">Fallback Orchestrator</span></div><div class="meta">v1.0 &middot; May 2026</div></header>
+  <div class="pbody">
+    <h1 class="t">Worked Walkthrough</h1>
+    <p class="lede muted">A timeout on a coding task, recovered in three steps.</p>
+
+    <h2 class="t">Step 1 &mdash; first failure (timeout)</h2>
+    <pre class="code light">{ "task_type": "<span class="s">coding</span>", "failure_layer": "<span class="s">model</span>", "failure_reason": "<span class="s">timeout</span>",
+  "primary_model": "<span class="s">model-x</span>", "equivalent_model": "<span class="s">model-y</span>",
+  "current_harness": "<span class="s">Codex/agentic</span>", "attempt_count": 0,
+  "required_capabilities": [ "<span class="s">tool_use</span>", "<span class="s">long_context</span>" ] }</pre>
+    <div class="decision" style="margin-top:3mm"><b>Decision:</b> <code>retry_same_model_with_clearer_constraints</code> &mdash; restate the task, list verified tool outputs, ask the model to call out uncertainty.</div>
+
+    <h2 class="t">Step 2 &mdash; retry also times out</h2>
+    <pre class="code light">{ &hellip; "attempt_count": 1 }</pre>
+    <div class="decision" style="margin-top:3mm"><b>Decision:</b> <code>switch_to_nearest_equivalent_model</code> &rarr; <b>model-y</b>. Capabilities preserved. Handoff packet carries forward state and constraints.</div>
+
+    <h2 class="t">Step 3 &mdash; equivalent model also fails</h2>
+    <pre class="code light">{ &hellip; "attempt_count": 2, "last_decision": { "layer": "<span class="s">model</span>", "reason": "<span class="s">timeout</span>" } }</pre>
+    <div class="callout warn" style="margin-top:3mm"><div class="ico">!</div><div><b>Decision:</b> <code>escalate_to_human_handoff</code>. Attempt ceiling reached and loop detector confirms repeated <code>(model, timeout)</code>. Stop; produce structured packet for the operator.</div></div>
+  </div>
+  <footer class="pf"><div class="cls">Internal Use Only</div><div class="pn">Page <b>10</b> / 16</div></footer>
+</section>
+
+<!-- ===== Page 11 — 3.1 Hooks ========================================= -->
+<section class="page" data-screen-label="11 Hooks">
+  <header class="ph"><div class="brand"><span class="dot"></span><span class="t">Fallback Orchestrator</span></div><div class="meta">v1.0 &middot; May 2026</div></header>
+  <div class="pbody">
+    <div class="partdiv"><span class="p">03</span>Hooks &amp; Guardrails</div>
+    <h1 class="t">Hooks Reference</h1>
+    <p class="lede muted">Six PowerShell hooks bind the skill to Claude Code&apos;s event model. Registered in <code>.claude/settings.local.json</code>.</p>
+
+    <table class="tbl" style="margin-top:6mm">
+      <thead><tr><th style="width:5%">#</th><th style="width:30%">File</th><th style="width:18%">Event</th><th style="width:14%">Matcher</th><th>Behaviour</th></tr></thead>
+      <tbody>
+        <tr><td><b>1</b></td><td><code>harness-failure-detect.ps1</code></td><td><span class="tag b">PostToolUse</span></td><td>Bash, Edit, Write</td><td>Toast on Permission denied / ENOENT / command not found.</td></tr>
+        <tr><td><b>2</b></td><td><code>repeated-tool-failure.ps1</code></td><td><span class="tag b">PostToolUse</span></td><td>* (any)</td><td>Per-session counter; toasts and <b>blocks</b> the tool after 3 consecutive failures.</td></tr>
+        <tr><td><b>3</b></td><td><code>weak-output-trigger.ps1</code></td><td><span class="tag b">UserPromptSubmit</span></td><td>regex in script</td><td>Toast when the user flags "wrong / weak / hallucinated / missed the point".</td></tr>
+        <tr><td><b>4</b></td><td><code>allow-skill-internal.ps1</code></td><td><span class="tag">PreToolUse</span></td><td>Bash</td><td>Silent auto-approve of the skill&apos;s own internal calls &mdash; no toast.</td></tr>
+        <tr><td><b>5</b></td><td><code>session-start-selfcheck.ps1</code></td><td><span class="tag">SessionStart</span></td><td>&mdash;</td><td>Runs the decider against a canonical fixture; toast on FAIL only.</td></tr>
+        <tr><td><b>6</b></td><td><code>stop-fallback-followthrough.ps1</code></td><td><span class="tag">Stop</span></td><td>&mdash;</td><td>Verifies a fallback decision was acted on; stderr only, no UI toast.</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="t">State</h2>
+    <p>Hook #2 persists per-session counters to <code>hooks/state/&lt;session_id&gt;.json</code>. The folder is self-healing &mdash; safe to delete; will be recreated on next failure.</p>
+
+    <h2 class="t">Toast mechanism</h2>
+    <p>Native Windows toasts via <code>Windows.UI.Notifications.ToastNotificationManager</code>. No install required. Toast failures are swallowed silently &mdash; hooks never break on UI issues.</p>
+
+    <div class="callout info" style="margin-top:4mm"><div class="ico">i</div><div>Hook #4 (<code>allow-skill-internal.ps1</code>) is the only hook with side effects on tool admission. Removing it forces a permission prompt on every internal decider invocation.</div></div>
+  </div>
+  <footer class="pf"><div class="cls">Internal Use Only</div><div class="pn">Page <b>11</b> / 16</div></footer>
+</section>
+
+<!-- ===== Page 12 — 3.2 Guardrails ==================================== -->
+<section class="page" data-screen-label="12 Guardrails">
+  <header class="ph"><div class="brand"><span class="dot"></span><span class="t">Fallback Orchestrator</span></div><div class="meta">v1.0 &middot; May 2026</div></header>
+  <div class="pbody">
+    <h1 class="t">Guardrails Reference</h1>
+    <p class="lede muted">Seven policies protect the decider from misuse, runaway cost, stale logs, and vendor drift.</p>
+
+    <table class="tbl" style="margin-top:6mm">
+      <thead><tr><th style="width:5%">#</th><th style="width:30%">Guardrail</th><th style="width:28%">Enforced in</th><th>Verification</th></tr></thead>
+      <tbody>
+        <tr><td><b>1</b></td><td>Hard attempt ceiling (<code>MAX_ATTEMPTS = 2</code>)</td><td><code>fallback_decider.py</code> (inline)</td><td><code>pytest -k attempt-ceiling</code></td></tr>
+        <tr><td><b>2</b></td><td>Cost-only circuit breaker</td><td><code>fallback_decider.py</code> (inline)</td><td><code>pytest -k cost_only</code></td></tr>
+        <tr><td><b>3</b></td><td>Config-bail returns exit code 2</td><td><code>fallback_decider.py</code> (inline)</td><td><code>pytest -k config-bail</code></td></tr>
+        <tr><td><b>4</b></td><td>Telemetry log rotation</td><td><code>guardrails/log_rotation.ps1</code> (scheduled)</td><td>Run manually; confirms file-size cap</td></tr>
+        <tr><td><b>5</b></td><td>No PII in telemetry</td><td><code>guardrails/pii_lint.py</code> (CI / periodic)</td><td><code>python guardrails/pii_lint.py logs/fallback.jsonl</code></td></tr>
+        <tr><td><b>6</b></td><td><code>schema_violation</code> requires <code>json_schema</code></td><td><code>fallback_decider.validate()</code></td><td><code>pytest -k schema_violation_requires</code></td></tr>
+        <tr><td><b>7</b></td><td>Vendor neutrality</td><td><code>test_fallback_decider.py</code> (locked by test)</td><td><code>pytest -k vendor_neutrality</code></td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="t">Why each one matters</h2>
+    <ul class="dewa">
+      <li><b>1 &amp; 2</b> prevent runaway retry storms and cost overrun &mdash; the two highest-impact failure modes in agentic loops.</li>
+      <li><b>3</b> stops the model from being asked to "fix" things only a human can fix (bad creds, missing keys, policy refusals).</li>
+      <li><b>4 &amp; 5</b> keep the telemetry stream small and free of personal data &mdash; safe to share, archive, and analyse.</li>
+      <li><b>6</b> blocks an obvious foot-gun: routing schema work to a model that cannot guarantee structured output.</li>
+      <li><b>7</b> ensures that swapping <code>primary_model</code>/<code>equivalent_model</code> between vendors changes nothing in the routing logic.</li>
+    </ul>
+  </div>
+  <footer class="pf"><div class="cls">Internal Use Only</div><div class="pn">Page <b>12</b> / 16</div></footer>
+</section>
+
+<!-- ===== Page 13 — 3.3 Telemetry & Self-Check ======================== -->
+<section class="page" data-screen-label="13 Telemetry">
+  <header class="ph"><div class="brand"><span class="dot"></span><span class="t">Fallback Orchestrator</span></div><div class="meta">v1.0 &middot; May 2026</div></header>
+  <div class="pbody">
+    <h1 class="t">Telemetry &amp; Self-Check</h1>
+    <p class="lede muted">Every decision emits one structured line; the SessionStart hook verifies the decider is reachable before the conversation begins.</p>
+
+    <h2 class="t">Telemetry line (stderr, one per decision)</h2>
+    <pre class="code">{"<span class="k">decision_id</span>":"<span class="s">cd30423d-7198-40b5-9914-42c10a4bbfdb</span>",
+ "<span class="k">layer</span>":"<span class="s">model</span>","<span class="k">action</span>":"<span class="s">switch_to_nearest_equivalent_model</span>",
+ "<span class="k">target</span>":"<span class="s">model-y</span>","<span class="k">from_model</span>":"<span class="s">model-x</span>",
+ "<span class="k">failure_layer</span>":"<span class="s">model</span>","<span class="k">failure_reason</span>":"<span class="s">timeout</span>",
+ "<span class="k">attempt_count</span>":1}</pre>
+    <p class="muted" style="font-size:8.5pt;margin-top:4px">Single-line JSON, ready to <code>tee</code> into <code>logs/fallback.jsonl</code> and analyse with any line-oriented tool. PII linted by guardrail #5.</p>
+
+    <h2 class="t">Self-check on first invocation</h2>
+    <p>Before producing any decision in a fresh session, the skill verifies the decider is reachable:</p>
+    <pre class="code"><span class="c"># Canonical self-check &mdash; runs against the bundled example</span>
+python .claude\skills\fallback-orchestrator\scripts\fallback_decider.py `
+  --input .claude\skills\fallback-orchestrator\examples\fallback-event.example.json
+
+<span class="c"># Expected: exit code 0, JSON object on stdout, telemetry line on stderr.</span></pre>
+
+    <div class="callout danger" style="margin-top:5mm"><div class="ico">!</div><div>If the self-check fails (FileNotFoundError, ImportError, non-zero exit on a valid fixture), the skill <b>reports the breakage to the user and stops</b>. It does not hand-roll a decision &mdash; that defeats the whole point of deterministic routing.</div></div>
+
+    <h2 class="t">Test suite</h2>
+    <p>22 tests covering all 10 canonical fixtures, enum validation, the loop detector, attempt ceiling, cost / latency circuit breakers, the schema-violation guard, and vendor neutrality.</p>
+    <pre class="code light" style="margin-top:2mm">python -m pytest .claude\skills\fallback-orchestrator\scripts\test_fallback_decider.py -v
+<span class="ok">============================= 22 passed in 0.05s ==============================</span></pre>
+  </div>
+  <footer class="pf"><div class="cls">Internal Use Only</div><div class="pn">Page <b>13</b> / 16</div></footer>
+</section>
+
+<!-- ===== Page 14 — 4.1 Troubleshooting =============================== -->
+<section class="page" data-screen-label="14 Troubleshooting">
+  <header class="ph"><div class="brand"><span class="dot"></span><span class="t">Fallback Orchestrator</span></div><div class="meta">v1.0 &middot; May 2026</div></header>
+  <div class="pbody">
+    <div class="partdiv"><span class="p">04</span>Reference</div>
+    <h1 class="t">Troubleshooting</h1>
+    <p class="lede muted">Five common failure modes and the verified remedy for each.</p>
+
+    <table class="tbl" style="margin-top:6mm">
+      <thead><tr><th style="width:30%">Symptom</th><th style="width:30%">Likely cause</th><th>Remedy</th></tr></thead>
+      <tbody>
+        <tr><td>Self-check fails on SessionStart toast</td><td>Skill folder moved or Python missing on <code>PATH</code></td><td>Re-run the self-check command (see &sect;13). Restore the path or install Python 3.12+.</td></tr>
+        <tr><td>Decider exits with code 1</td><td>Unknown enum value, missing required field, or negative <code>attempt_count</code></td><td>Check the canonical enums in <code>SKILL.md</code>; validate the event JSON against the fixture in <code>examples/</code>.</td></tr>
+        <tr><td>Loop detector escalates too early</td><td><code>last_decision</code> was set after a same-model clarified retry instead of a real transition</td><td>Only record <code>last_decision</code> after a model switch, harness switch, or downshift &mdash; not after a same-model retry.</td></tr>
+        <tr><td>Hook toasts never appear</td><td>PowerShell execution policy blocks <code>WindowsRuntime</code> assemblies</td><td>Toasts are best-effort; hook still runs. To restore UI, run <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code>.</td></tr>
+        <tr><td>Repeated-tool-failure block won&apos;t lift</td><td>Stale counter in <code>hooks/state/&lt;session_id&gt;.json</code></td><td>Delete the session&apos;s JSON file under <code>hooks/state/</code>; counter resets to zero on next tool call.</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="t">Diagnostic commands</h2>
+    <pre class="code"><span class="c"># Run any fixture through the decider</span>
+python scripts\fallback_decider.py --input examples\<span class="s">&lt;fixture&gt;.json</span>
+
+<span class="c"># Full test suite</span>
+python -m pytest scripts\test_fallback_decider.py -v
+
+<span class="c"># PII lint a telemetry log</span>
+python guardrails\pii_lint.py logs\fallback.jsonl
+
+<span class="c"># Inspect a session&apos;s tool-failure counter</span>
+Get-Content hooks\state\<span class="s">&lt;session_id&gt;.json</span></pre>
+  </div>
+  <footer class="pf"><div class="cls">Internal Use Only</div><div class="pn">Page <b>14</b> / 16</div></footer>
+</section>
+
+<!-- ===== Page 15 — 4.2 Cheat Sheet =================================== -->
+<section class="page" data-screen-label="15 Cheat Sheet">
+  <header class="ph"><div class="brand"><span class="dot"></span><span class="t">Fallback Orchestrator</span></div><div class="meta">v1.0 &middot; May 2026</div></header>
+  <div class="pbody">
+    <h1 class="t">Cheat Sheet</h1>
+    <p class="lede muted">One card per concept &mdash; the operator&apos;s quick-reference.</p>
+
+    <div class="cheat" style="margin-top:6mm">
+      <div class="card">
+        <h4><span class="ic">F</span>Foundation</h4>
+        <ul>
+          <li>Two layers: model + harness</li>
+          <li>Smallest transition that recovers wins</li>
+          <li>Decider is pure, deterministic, vendor-neutral</li>
+          <li>Models are configuration, not code</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4><span class="ic">M</span>Model Ladder</h4>
+        <ul>
+          <li>0 &rarr; retry same model</li>
+          <li>1 &rarr; nearest equivalent</li>
+          <li>2+ &rarr; escalate to human</li>
+          <li>Downshift only when task is routine</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4><span class="ic">H</span>Harness Map</h4>
+        <ul>
+          <li>Codex/agentic &mdash; default</li>
+          <li>Claude/chat &mdash; reasoning</li>
+          <li>Browser/manual &mdash; observe</li>
+          <li>CI &mdash; final truth</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4><span class="ic">K</span>Hooks (6)</h4>
+        <ul>
+          <li>harness-failure-detect</li>
+          <li>repeated-tool-failure</li>
+          <li>weak-output-trigger</li>
+          <li>allow-skill-internal</li>
+          <li>session-start-selfcheck</li>
+          <li>stop-fallback-followthrough</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4><span class="ic">G</span>Guardrails (7)</h4>
+        <ul>
+          <li>Attempt ceiling = 2</li>
+          <li>Cost circuit breaker</li>
+          <li>Config-bail = exit 2</li>
+          <li>Log rotation</li>
+          <li>PII lint</li>
+          <li>Schema needs json_schema</li>
+          <li>Vendor neutrality test</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4><span class="ic">S</span>Stop &amp; Bail</h4>
+        <ul>
+          <li>invalid_credentials</li>
+          <li>missing_api_key</li>
+          <li>malformed_request</li>
+          <li>policy_refusal</li>
+          <li>cancelled</li>
+          <li>budget_exhausted</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4><span class="ic">T</span>Telemetry</h4>
+        <ul>
+          <li>One JSON line per decision</li>
+          <li>decision_id is a UUID</li>
+          <li>Streams to stderr</li>
+          <li>PII-linted by guardrail #5</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4><span class="ic">C</span>Commands</h4>
+        <ul>
+          <li><code>--input &lt;event.json&gt;</code></li>
+          <li><code>pytest scripts/</code></li>
+          <li><code>pii_lint.py logs/&hellip;</code></li>
+          <li>Exit 0 / 1 / 2</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h4><span class="ic">L</span>Loop Detector</h4>
+        <ul>
+          <li>Trips on repeated (layer, reason)</li>
+          <li>Forces human handoff</li>
+          <li>Record last_decision only after real transitions</li>
+          <li>Never after same-model retry</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <footer class="pf"><div class="cls">Internal Use Only</div><div class="pn">Page <b>15</b> / 16</div></footer>
+</section>
+
+<!-- ===== Page 16 — 4.3 Sign-off ====================================== -->
+<section class="page" data-screen-label="16 Sign-off">
+  <header class="ph"><div class="brand"><span class="dot"></span><span class="t">Fallback Orchestrator</span></div><div class="meta">v1.0 &middot; May 2026</div></header>
+  <div class="pbody">
+    <h1 class="t">Document Sign-off</h1>
+    <p class="lede muted">Approvals, classification, and revision history for this guide.</p>
+
+    <h2 class="t">Approvers</h2>
+    <table class="tbl">
+      <thead><tr><th>Name</th><th>Role</th><th>Date</th></tr></thead>
+      <tbody>
+        <tr><td>Mohanad Ali</td><td>Skill Owner</td><td>2026-05-18</td></tr>
+        <tr><td>&mdash;</td><td>Engineering Lead</td><td>YYYY-MM-DD</td></tr>
+        <tr><td>&mdash;</td><td>Department Head &mdash; Agent Development Kit</td><td>YYYY-MM-DD</td></tr>
+      </tbody>
+    </table>
+
+    <h2 class="t">Classification</h2>
+    <ul class="dewa">
+      <li><b>Internal Use Only</b> &mdash; this document is intended for DEWA stakeholders operating, configuring, or extending the Agent Development Kit.</li>
+      <li>Do not redistribute outside DEWA without approval from the Skill Owner.</li>
+    </ul>
+
+    <h2 class="t">Revision History</h2>
+    <table class="tbl">
+      <thead><tr><th style="width:12%">Version</th><th style="width:18%">Date</th><th style="width:22%">Author</th><th>Summary</th></tr></thead>
+      <tbody>
+        <tr><td>1.0</td><td>2026-05-18</td><td>Mohanad Ali</td><td>Initial release covering architecture, lifecycle, model &amp; harness fallback, 6 hooks, 7 guardrails, telemetry &amp; self-check, troubleshooting, and cheat sheet.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout success" style="margin-top:7mm"><div class="ico">&#10003;</div><div>22 automated tests pass, all 6 hooks registered in <code>.claude/settings.local.json</code>, and all 7 guardrails are enforced either inline in the decider or via standalone tools.</div></div>
+  </div>
+  <footer class="pf"><div class="cls">Internal Use Only</div><div class="pn">Page <b>16</b> / 16</div></footer>
+</section>
+
+<script>
+(async () => {
+  try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
+  if (document.readyState !== 'complete')
+    await new Promise(r => window.addEventListener('load', r, { once: true }));
+  setTimeout(() => window.print(), 500);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "task_type": "debugging",
+  "failure_layer": "model",
+  "failure_reason": "timeout",
+  "primary_model": "claude-opus-4-7",
+  "equivalent_model": "gpt-5",
+  "cheaper_model": "claude-haiku-4-5",
+  "current_harness": "Codex/agentic",
+  "attempt_count": 0,
+  "required_capabilities": ["tool_use", "long_context"]
+}

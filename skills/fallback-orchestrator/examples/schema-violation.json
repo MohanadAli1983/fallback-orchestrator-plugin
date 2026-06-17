@@ -1,0 +1,17 @@
+{
+  "task_type": "extraction",
+  "failure_layer": "model",
+  "failure_reason": "schema_violation",
+  "primary_model": "claude-sonnet-4-6",
+  "current_harness": "Claude/chat",
+  "attempt_count": 0,
+  "required_capabilities": ["json_schema"],
+  "json_schema": {
+    "type": "object",
+    "required": ["title", "action_items"],
+    "properties": {
+      "title": {"type": "string"},
+      "action_items": {"type": "array"}
+    }
+  }
+}

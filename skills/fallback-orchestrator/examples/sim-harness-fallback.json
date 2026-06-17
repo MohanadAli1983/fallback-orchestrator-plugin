@@ -1,0 +1,13 @@
+{
+  "task_type": "deploy",
+  "failure_layer": "harness",
+  "failure_reason": "deploy_unknown",
+  "primary_model": "claude-opus-4-7",
+  "equivalent_model": "claude-sonnet-4-6",
+  "cheaper_model": "claude-haiku-4-5",
+  "current_harness": "Codex/agentic",
+  "attempt_count": 1,
+  "required_capabilities": ["vision"],
+  "state_summary": "Pushed to staging; need to confirm the new login page renders correctly in browser.",
+  "verified_facts": ["git push origin staging succeeded", "CI green"]
+}

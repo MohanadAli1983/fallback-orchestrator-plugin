@@ -1,0 +1,13 @@
+{
+  "task_type": "coding",
+  "failure_layer": "model",
+  "failure_reason": "overloaded",
+  "primary_model": "claude-opus-4-7",
+  "equivalent_model": "claude-sonnet-4-6",
+  "cheaper_model": "claude-haiku-4-5",
+  "current_harness": "Codex/agentic",
+  "attempt_count": 1,
+  "required_capabilities": ["tool_use", "long_context"],
+  "state_summary": "Mid-refactor of FastAPI auth module; 3 files edited, tests not yet run.",
+  "verified_facts": ["backend/auth.py edited", "backend/routes/login.py edited"]
+}

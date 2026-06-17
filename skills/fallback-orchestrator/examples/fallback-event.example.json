@@ -1,0 +1,11 @@
+﻿{
+  "task_type": "debugging",
+  "failure_layer": "model",
+  "failure_reason": "timeout",
+  "primary_model": "model-x",
+  "equivalent_model": "model-y",
+  "cheaper_model": "model-z-mini",
+  "current_harness": "Codex/agentic",
+  "attempt_count": 1,
+  "required_capabilities": ["tool_use", "long_context"]
+}

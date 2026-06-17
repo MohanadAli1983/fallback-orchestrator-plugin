@@ -1,0 +1,11 @@
+{
+  "task_type": "coding",
+  "failure_layer": "model",
+  "failure_reason": "weak_output",
+  "primary_model": "claude-sonnet-4-6",
+  "equivalent_model": "gpt-5-mini",
+  "cheaper_model": "claude-haiku-4-5",
+  "current_harness": "Codex/agentic",
+  "attempt_count": 1,
+  "required_capabilities": ["tool_use"]
+}

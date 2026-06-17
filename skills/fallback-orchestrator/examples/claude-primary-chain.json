@@ -1,0 +1,17 @@
+{
+  "task_type": "coding",
+  "failure_layer": "model",
+  "failure_reason": "overloaded",
+  "fallback_chain": [
+    "anthropic/claude-opus-4.7",
+    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+    "google/gemma-4-26b-a4b-it:free",
+    "google/gemma-4-31b-it:free",
+    "deepseek/deepseek-v4-flash:free",
+    "~anthropic/claude-haiku-latest"
+  ],
+  "primary_model": "anthropic/claude-opus-4.7",
+  "current_harness": "Codex/agentic",
+  "attempt_count": 1,
+  "required_capabilities": ["tool_use", "long_context"]
+}

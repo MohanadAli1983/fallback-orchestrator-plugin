@@ -1,0 +1,9 @@
+{
+  "task_type": "ci",
+  "failure_layer": "harness",
+  "failure_reason": "ci_failure",
+  "primary_model": "claude-opus-4-7",
+  "current_harness": "Codex/agentic",
+  "attempt_count": 0,
+  "required_capabilities": ["test_execution"]
+}

@@ -1,0 +1,11 @@
+{
+  "task_type": "summarization",
+  "failure_layer": "model",
+  "failure_reason": "cost",
+  "primary_model": "claude-opus-4-7",
+  "equivalent_model": "gpt-5",
+  "cheaper_model": "claude-haiku-4-5",
+  "current_harness": "Claude/chat",
+  "attempt_count": 1,
+  "required_capabilities": []
+}

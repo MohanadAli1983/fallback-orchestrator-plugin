@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Runtime hook state (per-session counters; recreated as needed)
+hooks/state/
+
+# Backups / scratch
+*.bak
+*.bak.*
+.DS_Store

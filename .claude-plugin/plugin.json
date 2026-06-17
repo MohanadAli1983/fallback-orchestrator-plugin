@@ -1,0 +1,16 @@
+{
+  "name": "fallback-orchestrator",
+  "version": "1.0.0",
+  "description": "Deterministic two-layer (model + harness) fallback decider for any LLM workflow. Classifies failures, walks a provider-agnostic fallback chain up to a hard 4-attempt ceiling, gates irreversible steps behind a human, and preserves state across every transition.",
+  "author": { "name": "Mohanad Ali" },
+  "license": "MIT",
+  "keywords": ["fallback", "reliability", "llm", "orchestration", "retry", "resilience"],
+  "skills": ["./skills/fallback-orchestrator"],
+  "agents": [
+    "./agents/fallback-router.md",
+    "./agents/failure-triage.md",
+    "./agents/handoff-packager.md",
+    "./agents/telemetry-analyst.md"
+  ],
+  "hooks": "./hooks/hooks.json"
+}

@@ -1,0 +1,10 @@
+{
+  "task_type": "debugging",
+  "failure_layer": "both",
+  "failure_reason": "tool_failure",
+  "primary_model": "claude-opus-4-7",
+  "equivalent_model": "gpt-5",
+  "current_harness": "Codex/agentic",
+  "attempt_count": 1,
+  "required_capabilities": ["tool_use"]
+}

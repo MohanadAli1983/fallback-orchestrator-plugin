@@ -1,0 +1,9 @@
+{
+  "task_type": "coding",
+  "failure_layer": "model",
+  "failure_reason": "invalid_credentials",
+  "primary_model": "claude-opus-4-7",
+  "current_harness": "Codex/agentic",
+  "attempt_count": 0,
+  "required_capabilities": []
+}

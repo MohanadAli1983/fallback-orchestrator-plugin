@@ -1,0 +1,11 @@
+{
+  "failure_layer": "model",
+  "failure_reason": "timeout",
+  "task_type": "debugging",
+  "attempt_count": 1,
+  "primary_model": "claude-opus-4-7",
+  "equivalent_model": "claude-sonnet-4-6",
+  "cheaper_model": "claude-haiku-4-5",
+  "current_harness": "Codex/agentic",
+  "required_capabilities": ["tool_use", "long_context"]
+}

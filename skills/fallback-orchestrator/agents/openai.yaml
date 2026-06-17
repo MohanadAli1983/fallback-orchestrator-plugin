@@ -1,0 +1,3 @@
+﻿display_name: Fallback Orchestrator
+short_description: Choose model and harness fallbacks from structured failure signals.
+default_prompt: Use this skill to decide the next fallback step when a model or agentic harness fails.

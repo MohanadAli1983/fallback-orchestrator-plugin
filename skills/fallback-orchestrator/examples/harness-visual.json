@@ -1,0 +1,9 @@
+{
+  "task_type": "visual",
+  "failure_layer": "harness",
+  "failure_reason": "visual_unknown",
+  "primary_model": "claude-sonnet-4-6",
+  "current_harness": "Codex/agentic",
+  "attempt_count": 0,
+  "required_capabilities": ["vision"]
+}
